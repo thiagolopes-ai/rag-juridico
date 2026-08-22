@@ -1,0 +1,162 @@
+[
+ {
+  "pergunta": "Comprei um sofá pela internet e me arrependi. Tenho quanto tempo para devolver?",
+  "gabarito": "CDC art. 49"
+ },
+ {
+  "pergunta": "O produto que comprei veio com defeito de fábrica e me machucou. Quem paga o prejuízo?",
+  "gabarito": "CDC art. 12"
+ },
+ {
+  "pergunta": "Comprei uma geladeira e ela parou de funcionar. Tenho quanto tempo para reclamar?",
+  "gabarito": "CDC art. 26"
+ },
+ {
+  "pergunta": "A loja me cobrou uma conta que eu já tinha pago. Posso receber o dobro de volta?",
+  "gabarito": "CDC art. 42"
+ },
+ {
+  "pergunta": "O contrato diz que a empresa não responde por nenhum problema no produto. Isso vale?",
+  "gabarito": "CDC art. 51"
+ },
+ {
+  "pergunta": "É permitido a loja só me vender um produto se eu levar outro junto?",
+  "gabarito": "CDC art. 39"
+ },
+ {
+  "pergunta": "Quais são os direitos fundamentais garantidos a quem compra?",
+  "gabarito": "CDC art. 6"
+ },
+ {
+  "pergunta": "Meu celular novo apresentou defeito. A loja e o fabricante respondem juntos?",
+  "gabarito": "CDC art. 18"
+ },
+ {
+  "pergunta": "Um remédio me causou dano à saúde. Em quanto tempo prescreve meu direito de processar?",
+  "gabarito": "CDC art. 27"
+ },
+ {
+  "pergunta": "Quem é considerado consumidor para efeitos legais?",
+  "gabarito": "CDC art. 2"
+ },
+ {
+  "pergunta": "O que a lei entende por fornecedor?",
+  "gabarito": "CDC art. 3"
+ },
+ {
+  "pergunta": "A propaganda enganosa é proibida? O que a lei diz sobre publicidade?",
+  "gabarito": "CDC art. 37"
+ },
+ {
+  "pergunta": "A empresa vazou minha informação pessoal. Ela é obrigada a me avisar?",
+  "gabarito": "LGPD art. 48"
+ },
+ {
+  "pergunta": "Preciso designar alguém responsável por privacidade na minha empresa?",
+  "gabarito": "LGPD art. 41"
+ },
+ {
+  "pergunta": "Posso exigir que apaguem tudo que a empresa guardou sobre mim?",
+  "gabarito": "LGPD art. 18"
+ },
+ {
+  "pergunta": "Em quais situações é permitido usar informação de alguém sem pedir autorização?",
+  "gabarito": "LGPD art. 7"
+ },
+ {
+  "pergunta": "Informação sobre religião e saúde tem proteção diferente?",
+  "gabarito": "LGPD art. 11"
+ },
+ {
+  "pergunta": "Que punições a autoridade pode aplicar a quem descumpre a lei de privacidade?",
+  "gabarito": "LGPD art. 52"
+ },
+ {
+  "pergunta": "Que cuidados de proteção a empresa precisa ter com a informação que guarda?",
+  "gabarito": "LGPD art. 46"
+ },
+ {
+  "pergunta": "O que significa dado pessoal e dado anonimizado na lei?",
+  "gabarito": "LGPD art. 5"
+ },
+ {
+  "pergunta": "Posso mandar informação de clientes para um servidor fora do país?",
+  "gabarito": "LGPD art. 33"
+ },
+ {
+  "pergunta": "Quem responde pelo prejuízo quando o tratamento de informação causa dano a alguém?",
+  "gabarito": "LGPD art. 42"
+ },
+ {
+  "pergunta": "A lei de privacidade vale para uso pessoal, tipo minha agenda de contatos?",
+  "gabarito": "LGPD art. 4"
+ },
+ {
+  "pergunta": "O consentimento precisa ser dado de que forma?",
+  "gabarito": "LGPD art. 8"
+ },
+ {
+  "pergunta": "Meu chefe pode me obrigar a ficar mais de duas horas além do expediente?",
+  "gabarito": "CLT art. 59"
+ },
+ {
+  "pergunta": "Trabalho oito horas por dia. Tenho direito a parar para almoçar?",
+  "gabarito": "CLT art. 71"
+ },
+ {
+  "pergunta": "Depois de quanto tempo na empresa eu posso tirar descanso anual remunerado?",
+  "gabarito": "CLT art. 130"
+ },
+ {
+  "pergunta": "Qual é o limite de horas que posso ser obrigado a trabalhar por dia?",
+  "gabarito": "CLT art. 58"
+ },
+ {
+  "pergunta": "Se eu furtar algo da empresa, posso ser mandado embora sem receber nada?",
+  "gabarito": "CLT art. 482"
+ },
+ {
+  "pergunta": "Meu patrão me humilha todo dia. Posso sair e ainda assim receber as verbas?",
+  "gabarito": "CLT art. 483"
+ },
+ {
+  "pergunta": "O que a empresa precisa pagar quando me manda embora sem motivo?",
+  "gabarito": "CLT art. 477"
+ },
+ {
+  "pergunta": "Quanto tempo de descanso semanal eu tenho direito?",
+  "gabarito": "CLT art. 67"
+ },
+ {
+  "pergunta": "Posso ser obrigado a trabalhar em feriado nacional?",
+  "gabarito": "CLT art. 70"
+ },
+ {
+  "pergunta": "Quem a lei trabalhista considera empregador?",
+  "gabarito": "CLT art. 2"
+ },
+ {
+  "pergunta": "Quem é considerado empregado pela lei do trabalho?",
+  "gabarito": "CLT art. 3"
+ },
+ {
+  "pergunta": "Posso ser transferido para outra cidade sem concordar?",
+  "gabarito": "CLT art. 469"
+ },
+ {
+  "pergunta": "A empresa pode descontar do meu pagamento por prejuízo que eu causei?",
+  "gabarito": "CLT art. 462"
+ },
+ {
+  "pergunta": "Trabalho à noite. Recebo alguma coisa a mais por isso?",
+  "gabarito": "CLT art. 73"
+ },
+ {
+  "pergunta": "Quantos dias de descanso anual eu tenho se faltei bastante no ano?",
+  "gabarito": "CLT art. 130"
+ },
+ {
+  "pergunta": "A carteira de trabalho precisa ser anotada em quanto tempo?",
+  "gabarito": "CLT art. 29"
+ }
+]
