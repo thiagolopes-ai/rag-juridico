@@ -1,0 +1,25 @@
+# Credenciais — nunca versionar
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editores
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Dados e artefatos gerados pelos scripts deste projeto.
+# Tudo aqui é reproduzível: preparar_corpus.py baixa as leis de novo e o
+# índice de embeddings é reconstruído na primeira execução. Sem estas
+# linhas, um "git add ." sobe o HTML da CLT (3,4 MB) e os vetores do índice.
+dados/*.html
+dados/corpus.json
+dados/*.npy
+resultados/
