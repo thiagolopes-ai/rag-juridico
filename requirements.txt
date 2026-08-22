@@ -1,0 +1,11 @@
+# RAG jurídico — dependências
+# pip install -r requirements.txt
+
+# Recuperação
+sentence-transformers>=3.0
+rank-bm25==0.2.2
+numpy>=1.26
+
+# Geração — instale só a do provedor que você for usar
+anthropic>=0.40
+# openai>=1.50
