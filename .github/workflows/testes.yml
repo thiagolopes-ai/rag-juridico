@@ -49,6 +49,99 @@ jobs:
           FIM
 
       - name: Verificar a segmentação por artigo
+        # Este passo testa a tese central do projeto: segmentar por artigo
+        # mantém o caput junto dos seus incisos, e janela fixa os separa.
+        run: |
+          python - <<'FIM'
+          from preparar_corpus import segmentar, janela_fixa
+          texto = (
+              "Art. 1º Esta lei estabelece normas gerais sobre o tema tratado adiante, "
+              "aplicando-se a todos os casos nela previstos. "
+              "Art. 2º Para os fins desta lei considera-se: I - primeiro conceito relevante; "
+              "II - segundo conceito igualmente relevante para a aplicacao da norma."
+          )
+          artigos = segmentar(texto, "TESTE", "lei de teste")
+          assert len(artigos) == 2, f"esperava 2 artigos, veio {len(artigos)}"
+          assert artigos[0]["id"] == "TESTE art. 1"
+
+          art2 = next(a for a in artigos if a["id"] == "TESTE art. 2")["texto"]
+          assert "Art. 2" in art2 and "II - segundo conceito" in art2, \
+              "segmentar por artigo deveria manter caput e incisos no mesmo trecho"
+
+          pedacos = janela_fixa(artigos, tamanho=150, sobreposicao=30)
+          juntos = any("Art. 2" in p["texto"] and "II - segundo conceito" in p["texto"]
+                       for p in pedacos)
+          assert not juntos, \
+              "janela fixa deveria separar o caput do inciso — se nao separou, o teste perdeu o sentido"
+          print(f"segmentacao ok: {len(artigos)} artigos inteiros, {len(pedacos)} janelas fragmentadas")
+          FIM
+
+      - name: Verificar o BM25 ponta a ponta
+        run: |
+          python - <<'FIM'
+          from buscar import BM25, tokenizar
+          corpus = [
+              {"id": "CDC art. 49", "texto": "O consumidor pode desistir do contrato no prazo de sete dias a contar do recebimento do produto."},
+              {"id": "CLT art. 71", "texto": "Em qualquer trabalho continuo cuja duracao exceda seis horas e obrigatoria a concessao de intervalo para repouso."},
+              {"id": "LGPD art. 48", "texto": "O controlador devera comunicar a autoridade nacional a ocorrencia de incidente de seguranca."},
+          ]
+          assert "consumidor" in tokenizar("O consumidor tem direito"), "tokenizador removeu palavra util"
+          assert "que" not in tokenizar("aquilo que importa"), "stopword sobreviveu"
+          topo = BM25(corpus).buscar("intervalo para repouso no trabalho continuo", k=1)
+          assert topo[0][0] == "CLT art. 71", f"BM25 recuperou {topo[0][0]}"
+          print("bm25 ok")
+          FIM
+name: testes
+
+# Não baixa o modelo de embedding (450 MB) nem chama a rede do Planalto:
+# a CI valida o que quebra de verdade — sintaxe, o gabarito e o BM25.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  fumaca:
+    name: Teste de fumaça
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar o mínimo para rodar sem modelo
+        run: pip install numpy rank-bm25
+
+      - name: Compilar todos os scripts
+        run: python -m compileall -q preparar_corpus.py buscar.py avaliar.py experimentos.py gerar_resposta.py
+
+      - name: Validar o conjunto de avaliação
+        run: |
+          python - <<'FIM'
+          import json, re
+          com = json.load(open("dados/perguntas.json", encoding="utf-8"))
+          sem = json.load(open("dados/perguntas_sem_resposta.json", encoding="utf-8"))
+          assert len(com) == 40, f"esperava 40 perguntas com gabarito, veio {len(com)}"
+          assert len(sem) == 10, f"esperava 10 perguntas sem resposta, veio {len(sem)}"
+          padrao = re.compile(r"^(LGPD|CDC|CLT) art\. \d+$")
+          for q in com:
+              assert q["pergunta"].strip(), "pergunta vazia"
+              assert padrao.match(q["gabarito"]), f"gabarito fora do formato: {q['gabarito']}"
+          for q in sem:
+              assert set(q) == {"pergunta"}, "pergunta sem resposta não pode ter gabarito"
+          leis = {}
+          for q in com:
+              leis[q["gabarito"].split()[0]] = leis.get(q["gabarito"].split()[0], 0) + 1
+          assert len(leis) == 3, "as tres leis precisam estar representadas"
+          print("gabarito ok:", leis)
+          FIM
+
+      - name: Verificar a segmentação por artigo
         run: |
           python - <<'FIM'
           from preparar_corpus import segmentar, janela_fixa
