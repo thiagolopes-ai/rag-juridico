@@ -15,6 +15,7 @@ import json
 import os
 import re
 import urllib.request
+from html.parser import HTMLParser
 
 LEIS = {
     "LGPD": ("Lei 13.709/2018 — Lei Geral de Proteção de Dados",
@@ -47,11 +48,59 @@ def baixar(url, destino, timeout=120):
     return bruto
 
 
+class _SemRiscado(HTMLParser):
+    """Descarta o texto revogado, que o Planalto mantém na página riscado."""
+    TAGS = {"strike", "s", "del"}
+    VAZIAS = {"br", "img", "hr", "meta", "link", "input"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.saida, self.pilha = [], []  # pilha: (tag, riscada)
+
+    def _riscado(self):
+        return any(r for _, r in self.pilha)
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in self.VAZIAS:
+            estilo = (dict(attrs).get("style") or "").lower()
+            self.pilha.append((tag, tag in self.TAGS or "line-through" in estilo))
+        if not self._riscado():
+            self.saida.append(self.get_starttag_text())
+
+    def handle_endtag(self, tag):
+        riscado = self._riscado()
+        for i in range(len(self.pilha) - 1, -1, -1):
+            if self.pilha[i][0] == tag:
+                # </p> não fecha um riscado aberto dentro dele por engano do HTML
+                del self.pilha[i]
+                break
+        if not riscado:
+            self.saida.append(f"</{tag}>")
+
+    def handle_data(self, d):
+        if not self._riscado():
+            self.saida.append(d)
+
+    def handle_entityref(self, n):
+        self.handle_data(f"&{n};")
+
+    def handle_charref(self, n):
+        self.handle_data(f"&#{n};")
+
+
+def remover_riscado(s):
+    p = _SemRiscado()
+    p.feed(s)
+    p.close()
+    return "".join(p.saida)
+
+
 def html_para_texto(bruto):
     try:
         s = bruto.decode("utf-8")
     except UnicodeDecodeError:
         s = bruto.decode("latin-1")
+    s = remover_riscado(s)
     s = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", s)
     s = re.sub(r"(?i)</p\s*>", "\n", s)
     s = re.sub(r"(?i)<br\s*/?>", "\n", s)
