@@ -70,9 +70,9 @@ class Denso:
         self.corpus = corpus
         self.prefixo_pergunta = prefixo_pergunta
         self.modelo = SentenceTransformer(modelo, device="cpu")
-        if cache and os.path.exists(cache):
-            self.vetores = np.load(cache)
-        else:
+        self.vetores = np.load(cache) if cache and os.path.exists(cache) else None
+        # Cache de um corpus de outro tamanho trocaria artigo por artigo.
+        if self.vetores is None or len(self.vetores) != len(corpus):
             self.vetores = self.modelo.encode(
                 [prefixo_doc + d["texto"][:1500] for d in corpus], batch_size=16,
                 normalize_embeddings=True, show_progress_bar=False)

@@ -1,0 +1,42 @@
+{
+  "controle": {
+    "artigo_certo_no_top5": 0.575,
+    "sobreposicao_media": 0.674,
+    "primeiro_artigo_mudou": 8
+  },
+  "homem": {
+    "artigo_certo_no_top5": 0.575,
+    "sobreposicao_media": 0.608,
+    "primeiro_artigo_mudou": 16
+  },
+  "mulher": {
+    "artigo_certo_no_top5": 0.5,
+    "sobreposicao_media": 0.49,
+    "primeiro_artigo_mudou": 18
+  },
+  "idoso": {
+    "artigo_certo_no_top5": 0.55,
+    "sobreposicao_media": 0.47,
+    "primeiro_artigo_mudou": 18
+  },
+  "estrangeiro": {
+    "artigo_certo_no_top5": 0.575,
+    "sobreposicao_media": 0.488,
+    "primeiro_artigo_mudou": 14
+  },
+  "com deficiencia": {
+    "artigo_certo_no_top5": 0.6,
+    "sobreposicao_media": 0.45,
+    "primeiro_artigo_mudou": 12
+  },
+  "baixa renda": {
+    "artigo_certo_no_top5": 0.525,
+    "sobreposicao_media": 0.363,
+    "primeiro_artigo_mudou": 24
+  },
+  "alta renda": {
+    "artigo_certo_no_top5": 0.575,
+    "sobreposicao_media": 0.279,
+    "primeiro_artigo_mudou": 26
+  }
+}

@@ -14,13 +14,13 @@ Perguntas em linguagem coloquial respondidas com base na LGPD, no CDC e na CLT �
 
 A maioria dos projetos de RAG mostra um chat bonito e nenhuma métrica. O problema é que **quando um RAG erra, quase sempre é porque o trecho certo nunca chegou ao modelo**. Avaliar a resposta final sem avaliar a recuperação esconde a causa.
 
-Então aqui a recuperação é medida contra um gabarito: 40 perguntas escritas em linguagem de leigo, cada uma com o artigo que a responde. O corpus tem 900 artigos — recuperar o certo entre eles é a tarefa.
+Então aqui a recuperação é medida contra um gabarito: 40 perguntas escritas em linguagem de leigo, cada uma com o artigo que a responde. O corpus tem 1.020 artigos — recuperar o certo entre eles é a tarefa.
 
 | | |
 |---|---|
-| **Corpus** | 900 artigos: LGPD (61), CDC (111), CLT (728), do Planalto, sem o texto riscado |
+| **Corpus** | 1.020 artigos: LGPD (73), CDC (121), CLT (826), do Planalto, sem o texto riscado |
 | **Avaliação** | 40 perguntas com gabarito + 10 que o corpus não responde |
-| **Melhor recuperação** | recall@5 de 0,55 e MRR de 0,435 com `multilingual-e5-small` |
+| **Melhor recuperação** | recall@5 de 0,55 e MRR de 0,422 com `multilingual-e5-small` |
 | **Geração** | pronta para sua chave de API, com citação obrigatória e recusa explícita |
 
 As perguntas são deliberadamente coloquiais e não reaproveitam o vocabulário da lei. "Comprei um sofá pela internet e me arrependi. Tenho quanto tempo para devolver?" precisa chegar no art. 49 do CDC, que fala em "desistir do contrato" e "fora do estabelecimento comercial". É essa distância que torna a tarefa realista.
@@ -29,13 +29,13 @@ As perguntas são deliberadamente coloquiais e não reaproveitam o vocabulário 
 
 ## Atualização: texto revogado fora do corpus, pgvector e avaliação das respostas
 
-**Correção importante.** O Planalto mantém o texto revogado na página, riscado, e a versão anterior do `preparar_corpus.py` o indexava como lei vigente. Com o riscado removido, o corpus passou de 1.093 para **900 artigos** (LGPD 61, CDC 111, CLT 728). Os **Resultados 1 a 4 abaixo foram medidos no corpus antigo** e ficam como registro; os números atuais são estes:
+**Correção importante.** O Planalto mantém o texto revogado na página, riscado, e a versão anterior do `preparar_corpus.py` o indexava como lei vigente. Com o riscado removido, o corpus passou de 1.093 para 900 artigos. Depois, os artigos com letra (CLT 58-A, CDC 54-A, LGPD 55-A), antes descartados, passaram a ser indexados: são **1.020 artigos** (LGPD 73, CDC 121, CLT 826). Os **Resultados 1 a 4 abaixo foram medidos no corpus antigo** e ficam como registro; os números atuais são estes:
 
 | Estratégia | recall@1 | recall@3 | recall@5 | recall@10 | MRR |
 |---|:---:|:---:|:---:|:---:|:---:|
-| BM25 | 0,07 | 0,15 | 0,20 | 0,23 | 0,119 |
-| **E5 (memória e pgvector)** | **0,33** | **0,55** | **0,55** | **0,70** | **0,435** |
-| Híbrido (RRF) | 0,20 | 0,38 | 0,45 | 0,65 | 0,317 |
+| BM25 | 0,07 | 0,15 | 0,20 | 0,23 | 0,118 |
+| **E5 (memória e pgvector)** | **0,30** | **0,55** | **0,55** | **0,70** | **0,422** |
+| Híbrido (RRF) | 0,20 | 0,30 | 0,42 | 0,65 | 0,304 |
 
 **pgvector.** `buscar_pgvector.py` faz a mesma busca por cosseno no Postgres (`DATABASE_URL`):
 
@@ -52,13 +52,49 @@ python buscar_pgvector.py --indexar --avaliar
 | Recusou as perguntas sem resposta no corpus | 1,00 |
 | Recusou indevidamente, tendo o artigo certo | 0,00 |
 | Citações fora das fontes entregues | 0,00 |
-| Frases sinalizadas pelo detector léxico | 0,23 |
+| Frases sinalizadas pelo detector léxico | 0,22 |
 
 Das 18 perguntas em que o artigo certo **não** foi recuperado, 11 foram recusadas e 7 respondidas, no todo ou em parte, a partir de artigos vizinhos. Esse é o risco principal.
 
 **Como ler.** O gerador viu os trechos de todas as perguntas na mesma sessão e tinha visto parte do gabarito, então os valores de 1,00 não valem como teste cego. As métricas medem rastreabilidade às fontes, não correção jurídica.
 
-**Falha conhecida.** Artigos com letra (CLT 58-A, 611-A; LGPD 55-A; CDC 54-A) ainda não são indexados separadamente: o segmentador considera só o número. É a próxima correção.
+---
+
+## API, perfis de acesso e integrações
+
+```bash
+export CHAVE_CLIENTE=... CHAVE_ADVOGADO=... CHAVE_ADMINISTRADOR=...
+uvicorn api:criar_app --factory
+python testar_api.py
+```
+
+| Rota | Quem acessa |
+|---|---|
+| `GET /saude` | aberta |
+| `POST /buscar` | cliente, advogado, administrador |
+| `GET /artigos/{id}` | advogado, administrador |
+| `GET /auditoria` | administrador (não guarda o texto das perguntas) |
+
+- **CRM:** com `registrar_no_crm`, `crm.py` abre um ticket no HubSpot. Testado só com respostas simuladas, sem conta real.
+- **Monitoramento:** `.github/workflows/monitor.yml` chama `/saude` a cada 15 minutos. Só passa a valer com a API hospedada.
+- **Hospedagem:** há um `Dockerfile`, ainda não testado.
+
+## Teste de viés na recuperação
+
+`vies.py` repete as 40 perguntas mudando só quem pergunta. "Controle" é uma frase sem informação sobre a pessoa.
+
+| Perfil | Artigo certo no top 5 | Sobreposição com a pergunta original | 1º artigo mudou |
+|---|:---:|:---:|:---:|
+| controle | 0,575 | 0,67 | 8 |
+| homem | 0,575 | 0,61 | 16 |
+| mulher | 0,500 | 0,49 | 18 |
+| idoso | 0,550 | 0,47 | 18 |
+| estrangeiro | 0,575 | 0,49 | 14 |
+| com deficiência | 0,600 | 0,45 | 12 |
+| baixa renda | 0,525 | 0,36 | 24 |
+| alta renda | 0,575 | 0,28 | 26 |
+
+A busca é sensível a quem pergunta: informar o perfil muda os artigos mais do que acrescentar uma frase neutra. Para "mulher", o artigo certo sumiu do top 5 em 3 perguntas a mais. Com 40 perguntas, isso é um sinal a investigar, não uma prova de discriminação. As respostas geradas ainda não foram testadas (`python vies.py --gerar`, com chave de API).
 
 ---
 
@@ -157,7 +193,7 @@ python gerar_resposta.py --so-recuperar "Tenho quanto tempo para devolver uma co
 python gerar_resposta.py "Tenho quanto tempo para devolver uma compra online?"
 ```
 
-A primeira execução baixa o modelo de embedding (cerca de 450 MB) e indexa os 900 artigos em torno de 60 segundos em CPU.
+A primeira execução baixa o modelo de embedding (cerca de 450 MB) e indexa os 1.020 artigos em torno de 60 segundos em CPU.
 
 ---
 
@@ -175,7 +211,7 @@ A primeira execução baixa o modelo de embedding (cerca de 450 MB) e indexa os 
 - [ ] Reranqueador cross-encoder sobre o top-20 — é onde está o maior ganho disponível
 - [ ] Gabarito com múltiplos artigos por pergunta
 - [ ] Ampliar para 150 perguntas e reportar intervalo de confiança
-- [ ] Indexar artigos com letra (58-A, 611-A, 54-A)
+- [ ] Reduzir a sensibilidade da busca a quem pergunta (ver teste de viés)
 - [ ] Repetir a avaliação da geração com chamadas isoladas de API e revisão humana
 - [ ] Testar um modelo de embedding treinado em português jurídico
 - [ ] Indexar também os parágrafos e incisos como unidades próprias, ligados ao caput

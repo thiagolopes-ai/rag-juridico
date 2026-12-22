@@ -91,3 +91,8 @@ jobs:
           assert topo[0][0] == "CLT art. 71", "BM25 recuperou " + topo[0][0]
           print("bm25 ok")
           FIM
+
+      - name: Testar perfis de acesso e integração com CRM
+        run: |
+          pip install fastapi httpx
+          python testar_api.py

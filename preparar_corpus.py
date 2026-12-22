@@ -31,7 +31,9 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 
 # "Art. 5º", "Art. 20.", "Art. 7o", "Art. 468"
 INICIO_ARTIGO = re.compile(r"(?=\bArt\.\s*\d+)")
-NUMERO = re.compile(r"^Art\.\s*(\d+)")
+# A letra só vale colada ao número ("58-A", "5o-A"): em "Art. 58 - A duração",
+# o "A" é a primeira palavra do artigo, não um sufixo.
+NUMERO = re.compile(r"^Art\.\s*(\d+)(?:\s?[º°o])?(?:[-–]([A-Z])(?![A-Za-zÀ-ÿ]))?")
 # Marcadores de revogação e vetos que poluem o texto consolidado
 LIXO = re.compile(r"\((?:Revogad[oa]|Vetado|Vide|Incluíd[oa] pela|Redação dada|"
                   r"Renumerado|Parágrafo único revogado)[^)]*\)", re.IGNORECASE)
@@ -120,7 +122,8 @@ def segmentar(texto, sigla, fonte):
         m = NUMERO.match(p.strip())
         if not m:
             continue
-        num = m.group(1)
+        base, letra = m.group(1), m.group(2)
+        num = f"{base}-{letra}" if letra else base
         corpo = LIXO.sub("", p).strip()
         corpo = re.sub(r"\s+", " ", corpo)
         if len(corpo) < 60:
@@ -133,7 +136,7 @@ def segmentar(texto, sigla, fonte):
             "id": f"{sigla} art. {num}",
             "lei": sigla,
             "fonte": fonte,
-            "artigo": int(num),
+            "artigo": int(base),
             "texto": corpo[:4000],
         })
     return artigos

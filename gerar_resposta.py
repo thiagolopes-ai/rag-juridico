@@ -68,12 +68,12 @@ def chamar_modelo(sistema, usuario):
         import anthropic
         cliente = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
         r = cliente.messages.create(
-            model=os.getenv("MODELO_LLM") or "claude-sonnet-4-20250514",
+            model=os.getenv("MODELO_LLM") or "claude-sonnet-5-6",
             max_tokens=1000,
             system=sistema,
             messages=[{"role": "user", "content": usuario}],
         )
-        return r.content[0].text
+        return "".join(b.text for b in r.content if b.type == "text")
 
     if provedor == "openai":
         from openai import OpenAI

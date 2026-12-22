@@ -15,7 +15,7 @@ from ancoragem import verificar
 
 ARQUIVO = "resultados/respostas.json"
 RECUSA = "os trechos consultados não respondem a essa pergunta"
-CITACAO = re.compile(r"\b(LGPD|CDC|CLT),?\s+art\.?\s*(\d+)", re.IGNORECASE)
+CITACAO = re.compile(r"\b(LGPD|CDC|CLT),?\s+art\.?\s*(\d+(?:-[A-Z])?)", re.IGNORECASE)
 
 
 def medir(itens, limiar=0.70):
@@ -27,7 +27,7 @@ def medir(itens, limiar=0.70):
     citadas = fora = sem_citacao = frases = frases_soltas = 0
     for i in respondidas:
         ids = {f["id"] for f in i["fontes"]}
-        achadas = {f"{lei.upper()} art. {int(n)}" for lei, n in CITACAO.findall(i["resposta"])}
+        achadas = {f"{lei.upper()} art. {n}" for lei, n in CITACAO.findall(i["resposta"])}
         sem_citacao += not achadas
         citadas += len(achadas)
         fora += len(achadas - ids)
@@ -43,7 +43,7 @@ def medir(itens, limiar=0.70):
         "perguntas_sem_resposta": len(sem),
         "artigo_certo_recuperado": frac(len(achou), len(com)),
         "cita_o_artigo_certo_quando_recuperado": frac(sum(
-            i["gabarito"] in {f"{l.upper()} art. {int(n)}" for l, n in CITACAO.findall(i["resposta"])}
+            i["gabarito"] in {f"{l.upper()} art. {n}" for l, n in CITACAO.findall(i["resposta"])}
             for i in achou), len(achou)),
         "recusa_correta_sem_resposta": frac(sum(map(recusou, sem)), len(sem)),
         "recusa_indevida_com_artigo_certo": frac(sum(map(recusou, achou)), len(achou)),

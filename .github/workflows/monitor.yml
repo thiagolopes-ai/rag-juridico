@@ -1,0 +1,18 @@
+name: monitoramento
+
+# Chama /saude a cada 15 minutos. Falha gera aviso do GitHub por e-mail.
+# Só roda depois de estar na branch principal e com a variável API_URL definida.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+jobs:
+  saude:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar /saude
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: curl --fail --silent --show-error --max-time 60 --retry 2 "$API_URL/saude"
